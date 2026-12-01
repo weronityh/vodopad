@@ -1306,19 +1306,23 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
       var wob = Math.sin(t * (0.5 + s.spd * 0.6) + s.ph) * s.wob;
       var len = s.len * (1 + velSmooth * 1.2);
       var x = s.x + wob;
-      var a = clamp(s.a * (0.55 + velSmooth * 1.1) * (0.65 + progressSmooth * 0.55), 0, 1);
-      ctx.strokeStyle = 'rgba(198,238,250,' + a.toFixed(3) + ')';
-      ctx.lineWidth = s.w * (1 + velSmooth * 0.4);
+      var a = clamp(s.a * (0.7 + velSmooth * 1.3) * (0.75 + progressSmooth * 0.6), 0, 1);
+      /* More saturated cyan/blue water color */
+      ctx.strokeStyle = 'rgba(120,220,255,' + a.toFixed(3) + ')';
+      ctx.lineWidth = s.w * (1 + velSmooth * 0.5);
+      ctx.shadowColor = 'rgba(120,220,255,0.6)';
+      ctx.shadowBlur = 8 * (1 + velSmooth * 0.5);
       ctx.beginPath();
       ctx.moveTo(x, s.y);
       ctx.lineTo(x + wob * 0.35, s.y + len);
       ctx.stroke();
+      ctx.shadowBlur = 0;
     }
   }
 
   function drawGlints(dt) {
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = '#dff8ff';
+    ctx.fillStyle = '#e8fcff';
     for (var i = 0; i < glints.length; i++) {
       var g = glints[i];
       g.y += (40 + 260 * g.spd) * (1 + velSmooth * 1.5) * dt;
@@ -1328,10 +1332,13 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
       }
       var tw = Math.sin(t * 2.2 * g.spd + g.ph);
       if (tw < 0.15) continue;
-      ctx.globalAlpha = tw * 0.7;
+      ctx.globalAlpha = tw * 0.85;
+      ctx.shadowColor = '#fff';
+      ctx.shadowBlur = 12 * tw;
       ctx.beginPath();
-      ctx.arc(g.x + Math.sin(t + g.ph) * 4, g.y, g.s * tw, 0, TAU);
+      ctx.arc(g.x + Math.sin(t + g.ph) * 4, g.y, g.s * tw * 1.2, 0, TAU);
       ctx.fill();
+      ctx.shadowBlur = 0;
     }
     ctx.globalAlpha = 1;
   }
@@ -1352,19 +1359,24 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
     ctx.translate(cx, baseY + Math.sin(t * 0.7) * 4);
     ctx.scale(1, 0.24 + 0.02 * Math.sin(t * 1.3));
     ctx.fillStyle = baseGlow;
-    ctx.globalAlpha = 0.8 + velSmooth * 0.2;
+    ctx.globalAlpha = 0.9 + velSmooth * 0.25;
+    ctx.shadowColor = 'rgba(143,227,245,0.5)';
+    ctx.shadowBlur = 40;
     ctx.beginPath();
     ctx.arc(0, 0, wfHalf * 2.3, 0, TAU);
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.restore();
 
     ctx.globalAlpha = 1;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.5;
     for (var i = 0; i < ripples.length; i++) {
       var r = ripples[i];
       var ph = (t * r.spd + r.ph) % 1;
-      ctx.globalAlpha = (1 - ph) * (0.13 + velSmooth * 0.16);
-      ctx.strokeStyle = 'rgba(205,245,255,1)';
+      ctx.globalAlpha = (1 - ph) * (0.18 + velSmooth * 0.22);
+      ctx.strokeStyle = 'rgba(180,240,255,1)';
+      ctx.shadowColor = 'rgba(180,240,255,0.5)';
+      ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.ellipse(
         cx + r.x * wfHalf * 1.4,
@@ -1374,6 +1386,7 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
         0, 0, TAU
       );
       ctx.stroke();
+      ctx.shadowBlur = 0;
     }
     ctx.globalAlpha = 1;
   }
@@ -1405,13 +1418,16 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
 
   function drawSplashes() {
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = '#d8f4fc';
+    ctx.fillStyle = '#e0f8ff';
     for (var i = 0; i < splashes.length; i++) {
       var p = splashes[i];
-      ctx.globalAlpha = Math.max(0, p.life) * 0.55;
+      ctx.globalAlpha = Math.max(0, p.life) * 0.7;
+      ctx.shadowColor = 'rgba(200,245,255,0.8)';
+      ctx.shadowBlur = 6 * p.life;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, TAU);
+      ctx.arc(p.x, p.y, p.size * 1.1, 0, TAU);
       ctx.fill();
+      ctx.shadowBlur = 0;
     }
     ctx.globalAlpha = 1;
   }
@@ -1426,20 +1442,20 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
       var x = (m.x + drift * 0.18) * W * 1.15 - W * 0.075 - progressSmooth * 70 * m.par;
       var y = m.y * H - progressSmooth * 30 * m.par + Math.sin(t * 0.4 + m.ph) * 6;
       var r = m.r * (1 + velSmooth * 0.12);
-      ctx.globalAlpha = m.a * scale * (0.8 + 0.2 * Math.sin(t * 0.5 + m.ph));
+      ctx.globalAlpha = m.a * scale * (0.95 + 0.2 * Math.sin(t * 0.5 + m.ph));
       ctx.drawImage(fogSprite, x - r, y - r * 0.55, r * 2, r * 1.1);
     }
 
-    ctx.globalAlpha = 0.4 * scale;
+    ctx.globalAlpha = 0.55 * scale;
     ctx.drawImage(fogSprite, -W * 0.25, H * 0.7, W * 1.5, H * 0.55);
-    ctx.globalAlpha = 0.28 * scale;
+    ctx.globalAlpha = 0.4 * scale;
     ctx.drawImage(fogSprite, W * 0.1, H * 0.78, W * 0.9, H * 0.45);
 
     ctx.globalCompositeOperation = 'lighter';
     var ir = wfHalf * 1.5;
-    ctx.globalAlpha = (0.16 + velSmooth * 0.12) * scale;
+    ctx.globalAlpha = (0.22 + velSmooth * 0.15) * scale;
     ctx.drawImage(fogSprite, cx - ir, baseY - ir * 0.5, ir * 2, ir);
-    ctx.globalAlpha = 0.1 * scale;
+    ctx.globalAlpha = 0.15 * scale;
     ctx.drawImage(fogSprite, cx - wfHalf * 2.4, baseY - 70, wfHalf * 4.8, 190);
 
     ctx.globalAlpha = 1;
@@ -1700,6 +1716,11 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
       heroWords = heroWords.concat(splitWords(heroTargets[i]));
     }
 
+    var heroCta = hero.querySelector('.cta');
+    if (heroCta) {
+      gsap.set(heroCta, { opacity: 0, scale: 0.85, rotation: -10 });
+    }
+
     gsap.set(heroWords, { 
       opacity: 0, 
       yPercent: softMotion ? 55 : 120, 
@@ -1731,7 +1752,8 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
           from: 'center',
           ease: 'power2.out'
         }
-      }, 0.15);
+      }, 0.15)
+      .to(heroCta, { opacity: 1, scale: 1, rotation: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)' }, 0.5);
 
     gsap.to(heroCard, {
       opacity: 0,
@@ -1748,7 +1770,7 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
   }
 
   /* ---------------- Panels ---------------- */
-  var panels = document.querySelectorAll('.panel:not(.hero)');
+  var panels = document.querySelectorAll('.panel');
 
   Array.prototype.forEach.call(panels, function (sec) {
     var card = sec.querySelector('.card');
@@ -1860,41 +1882,168 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
         e.preventDefault();
         var telegramUrl = ctaBtn.getAttribute('data-telegram') || 'https://t.me/seregablatnou';
         
-        /* Cool click animation */
-        gsap.timeline()
-          .to(ctaBtn, {
-            scale: 0.8,
-            rotation: 180,
-            duration: 0.15,
-            ease: 'power2.in'
-          })
-          .to(ctaBtn, {
-            scale: 1.3,
-            rotation: 360,
-            borderColor: 'rgba(143,227,245,1)',
-            background: 'rgba(143,227,245,0.25)',
-            boxShadow: '0 0 60px 20px rgba(143,227,245,0.4)',
+        /* Disable scroll */
+        document.body.style.overflow = 'hidden';
+        
+        /* Get elements */
+        var main = document.querySelector('main');
+        var panels = document.querySelectorAll('.panel');
+        var topbar = document.querySelector('.topbar');
+        var sideLabel = document.querySelector('.side-label');
+        var rail = document.querySelector('.rail');
+        var hint = document.querySelector('.hint');
+        var scene = document.querySelector('.scene');
+        var canvas = document.getElementById('scene');
+        var video1 = document.getElementById('waterfall1');
+        var video2 = document.getElementById('waterfall2');
+        var activeVideo = window.activeVideo || video1;
+        
+        /* Phase 1: Panels and UI disappear instantly (0-0.3s) */
+        var tl = gsap.timeline();
+        
+        tl.to([main, topbar, sideLabel, rail, hint], {
+          opacity: 0,
+          y: -50,
+          duration: 0.25,
+          ease: 'power3.in',
+          stagger: 0.02
+        }, 0);
+        
+        /* Phase 2: Waterfall accelerates and falls fast (0.2-2s) */
+        if (activeVideo && !activeVideo.paused) {
+          tl.to(activeVideo, {
+            playbackRate: 8,
             duration: 0.3,
-            ease: 'elastic.out(1, 0.5)'
-          })
-          .to(ctaBtn.querySelector('svg'), {
-            rotation: 720,
-            scale: 1.5,
-            stroke: '#fff',
-            duration: 0.4,
-            ease: 'elastic.out(1, 0.4)'
-          }, '-=0.2')
-          .to(ctaBtn, {
-            opacity: 0,
-            scale: 0,
-            rotation: 540,
-            filter: 'blur(10px)',
-            duration: 0.4,
             ease: 'power2.in'
-          }, '+=0.1')
-          .call(function() {
-            window.open(telegramUrl, '_blank');
-          });
+          }, 0.2);
+        }
+        
+        /* Animate waterfall particles falling fast */
+        tl.to(scene, {
+          y: '100vh',
+          scale: 1.2,
+          duration: 1.5,
+          ease: 'power4.in'
+        }, 0.3);
+        
+        tl.to(canvas, {
+          y: '100vh',
+          scale: 1.2,
+          opacity: 0,
+          duration: 1.5,
+          ease: 'power4.in'
+        }, 0.3);
+        
+        /* Phase 3: Beautiful transition to Telegram (1.8-3.5s) */
+        /* Preload tele.jpg */
+        var teleImg = new Image();
+        teleImg.src = 'tele.jpg';
+        
+        var telegramOverlay = document.createElement('div');
+        telegramOverlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;';
+        
+        /* Background image layer */
+        var telegramBg = document.createElement('div');
+        telegramBg.style.cssText = 'position:absolute;inset:0;background:url(tele.jpg) center/cover no-repeat;transform:scale(1.1);opacity:0;transition:opacity 0.8s ease, transform 1.2s ease;';
+        telegramOverlay.appendChild(telegramBg);
+        
+        /* Dark overlay on top of image for contrast */
+        var telegramDark = document.createElement('div');
+        telegramDark.style.cssText = 'position:absolute;inset:0;background:linear-gradient(135deg,rgba(2,16,19,0.85) 0%,rgba(5,21,26,0.9) 100%);opacity:0;transition:opacity 0.8s ease;';
+        telegramOverlay.appendChild(telegramDark);
+        
+        var telegramContent = document.createElement('div');
+        telegramContent.style.cssText = 'text-align:center;transform:scale(0.5);opacity:0;position:relative;z-index:1;';
+        
+        var telegramIcon = document.createElement('div');
+        telegramIcon.style.cssText = 'width:100px;height:100px;margin:0 auto 30px;border-radius:50%;background:linear-gradient(135deg,#0088cc,#00aaff);display:flex;align-items:center;justify-content:center;box-shadow:0 20px 60px rgba(0,136,204,0.4),inset 0 1px 0 rgba(255,255,255,0.2);';
+        telegramIcon.innerHTML = '<svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M21 12.79A9 9 0 1 1 14.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10l4 4 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        
+        var telegramText = document.createElement('h2');
+        telegramText.style.cssText = 'margin:0 0 10px;font-family:var(--serif);font-size:32px;font-weight:400;color:#fff;letter-spacing:-0.01em;';
+        telegramText.textContent = 'Открываю Telegram...';
+        
+        var telegramSub = document.createElement('p');
+        telegramSub.style.cssText = 'margin:0;font-size:14px;color:rgba(200,228,236,0.7);';
+        telegramSub.textContent = '@seregablatnou';
+        
+        telegramContent.appendChild(telegramIcon);
+        telegramContent.appendChild(telegramText);
+        telegramContent.appendChild(telegramSub);
+        telegramOverlay.appendChild(telegramContent);
+        document.body.appendChild(telegramOverlay);
+        
+        tl.to(telegramOverlay, {
+          opacity: 1,
+          duration: 0.5,
+          ease: 'power2.out'
+        }, 1.8);
+        
+        /* Animate background image and dark overlay */
+        tl.to(telegramBg, {
+          opacity: 1,
+          scale: 1,
+          duration: 1.2,
+          ease: 'power2.out'
+        }, 1.8);
+        
+        tl.to(telegramDark, {
+          opacity: 1,
+          duration: 0.8,
+          ease: 'power2.out'
+        }, 1.8);
+        
+        tl.to(telegramContent, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.8,
+          ease: 'elastic.out(1, 0.5)'
+        }, 2);
+        
+        tl.to(telegramIcon, {
+          rotation: 360,
+          duration: 1,
+          ease: 'elastic.out(1, 0.6)'
+        }, 2.2);
+        
+        /* Open Telegram at 3.5s */
+        tl.call(function() {
+          window.open(telegramUrl, '_blank');
+        }, null, 3.5);
+        
+        /* Cleanup - properly destroy everything to prevent freezing */
+        tl.call(function() {
+          /* Pause and cleanup videos */
+          if (video1) { video1.pause(); video1.src = ''; video1.load(); }
+          if (video2) { video2.pause(); video2.src = ''; video2.load(); }
+          
+          /* Kill all GSAP animations and ScrollTriggers */
+          if (typeof gsap !== 'undefined') {
+            gsap.killTweensOf('*');
+            if (typeof ScrollTrigger !== 'undefined') {
+              ScrollTrigger.getAll().forEach(function(st) { st.kill(); });
+            }
+          }
+          
+          /* Stop Lenis smooth scroll */
+          if (window.__lenis) {
+            window.__lenis.destroy();
+            window.__lenis = null;
+          }
+          
+          /* Remove event listeners by cloning body */
+          var newBody = document.body.cloneNode(true);
+          document.body.parentNode.replaceChild(newBody, document.body);
+          
+          /* Force garbage collection hint */
+          telegramOverlay.remove();
+          document.body.style.overflow = '';
+          
+          /* Reload page to reset everything cleanly */
+          setTimeout(function() {
+            window.location.reload();
+          }, 100);
+        }, null, 4.1);
       });
     }
   });
