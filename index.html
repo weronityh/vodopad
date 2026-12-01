@@ -568,36 +568,55 @@
     position:relative;
     display:inline-flex;
     align-items:center;
-    gap:14px;
-    padding:16px 30px;
+    justify-content:center;
+    width:64px;
+    height:64px;
+    padding:0;
     border:1px solid rgba(160,228,244,.34);
-    border-radius:999px;
+    border-radius:50%;
     background:rgba(150,225,243,.05);
     color:#e4f8fd;
     text-decoration:none;
     font-family:var(--sans);
-    font-size:10px;
-    font-weight:500;
+    font-size:0;
     letter-spacing:.26em;
     text-transform:uppercase;
     white-space:nowrap;
     backdrop-filter:blur(6px);
     -webkit-backdrop-filter:blur(6px);
     transition:background .45s ease, border-color .45s ease, transform .45s ease, box-shadow .45s ease, color .45s ease;
+    cursor:pointer;
+    overflow:hidden;
+  }
+  .cta::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg, rgba(143,227,245,0.15) 0%, rgba(143,227,245,0) 70%);
+    opacity:0;
+    transition:opacity .4s ease;
   }
   .cta svg{
-    width:14px;height:14px;
+    width:22px;height:22px;
     flex:0 0 auto;
-    transition:transform .45s ease;
+    transition:transform .45s ease, stroke .3s ease;
+    stroke:currentColor;
+    z-index:1;
   }
   .cta:hover{
-    background:rgba(165,235,250,.14);
+    background:rgba(165,235,250,.18);
     border-color:rgba(190,242,255,.72);
     color:#fff;
-    transform:translateY(-2px);
-    box-shadow:0 18px 44px -18px rgba(130,225,248,.45), inset 0 0 24px rgba(160,235,252,.08);
+    transform:translateY(-3px) scale(1.05);
+    box-shadow:0 20px 50px -20px rgba(130,225,248,.55), inset 0 0 30px rgba(160,235,252,.12);
   }
-  .cta:hover svg{transform:translateX(4px);}
+  .cta:hover::before{opacity:1;}
+  .cta:hover svg{transform:translateX(3px) rotate(-15deg);}
+  .cta:active{
+    transform:translateY(0) scale(0.95);
+    box-shadow:0 8px 24px -12px rgba(130,225,248,.4);
+  }
+  .cta:active svg{transform:translateX(6px) rotate(-30deg);}
   .cta-note{
     font-size:8.5px;
     letter-spacing:.24em;
@@ -676,14 +695,24 @@
 <body>
 
 <div class="scene" aria-hidden="true">
-  <video class="scene__video" id="waterfall" autoplay muted loop playsinline preload="auto" disablepictureinpicture>
+  <video class="scene__video" id="waterfall1" muted loop playsinline preload="auto" disablepictureinpicture>
     <source src="waterfall.mp4" type="video/mp4" />
     <source src="./waterfall.mp4" type="video/mp4" />
     <source src="Waterfall.mp4" type="video/mp4" />
   </video>
-  <div class="scene__wash"></div>
-  <div class="scene__tint"></div>
-  <div class="scene__grain"></div>
+  <video class="scene__video" id="waterfall2" muted loop playsinline preload="auto" disablepictureinpicture style="opacity:0; pointer-events:none;">
+    <source src="waterfall.mp4" type="video/mp4" />
+    <source src="./waterfall.mp4" type="video/mp4" />
+    <source src="Waterfall.mp4" type="video/mp4" />
+  </video>
+  <audio id="waterSound" loop preload="auto">
+    <source src="water.mp3" type="audio/mpeg" />
+    <source src="water.ogg" type="audio/ogg" />
+  </audio>
+  <audio id="birdsSound" loop preload="auto">
+    <source src="birds.mp3" type="audio/mpeg" />
+    <source src="birds.ogg" type="audio/ogg" />
+  </audio>
 </div>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
@@ -708,62 +737,85 @@
 
   <section class="panel hero" id="s1" data-index="1">
     <div class="card">
-      <span class="eyebrow">Ледниковая вода · Исландия</span>
-      <h1 class="display">Вкус тишины,<br>застывшей <em>во льду</em></h1>
-      <p class="body">ÁSTOR — ледниковая вода, рождённая в сердце Ватнайёкюдля. Двенадцать тысячелетий она проходила сквозь базальт, прежде чем оказаться в вашем бокале.</p>
+      <span class="eyebrow">Серёга Блатной</span>
+      <h1 class="display">Сначала алименты<br>Потом...<br>Платишь алименты</h1>
+      <p class="body"></p>
+      <div class="cta-wrap">
+        <button class="cta" data-telegram="https://t.me/seregablatnou" aria-label="Перейти в Telegram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
     </div>
   </section>
 
   <section class="panel s2" id="s2" data-index="2">
     <div class="card">
-      <span class="eyebrow">01 — Происхождение</span>
-      <h2 class="display">Двенадцать тысяч лет<br><em>под землёй</em></h2>
-      <p class="body">Каждая капля начинает путь снегом, выпавшим задолго до первых письмен. Спрессованный лёд медленно тает, и вода проходит сквозь пористую лаву — очищаясь до состояния абсолютной прозрачности.</p>
+      <span class="eyebrow">Серёга Янченко</span>
+      <h2 class="display">Душ не баня<br>помыл яйца<br>досвидания</h2>
+      <p class="body"></p>
+      <div class="cta-wrap">
+        <button class="cta" data-telegram="https://t.me/seregablatnou" aria-label="Перейти в Telegram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
     </div>
   </section>
 
   <section class="panel s3" id="s3" data-index="3">
     <div class="card">
-      <span class="eyebrow">02 — Состав</span>
-      <h2 class="display">Минералы,<br><em>выверенные временем</em></h2>
-      <p class="body">Природный баланс кальция, магния и кремния. Ничего лишнего — только память земли о древнем океане.</p>
+      <span class="eyebrow">ИЗИ БРО</span>
+      <h2 class="display">чё зырешь<br>глаза пузыришь</h2>
+      <p class="body"></p>
       <ul class="stats">
-        <li><span class="stat-num">12 000</span><span class="stat-label">лет фильтрации</span></li>
-        <li><span class="stat-num">7.4</span><span class="stat-label">pH баланс</span></li>
-        <li><span class="stat-num">38</span><span class="stat-label">мг/л минералов</span></li>
+        <li><span class="stat-num"></span><span class="stat-label"></span></li>
+        <li><span class="stat-num"></span><span class="stat-label"></span></li>
+        <li><span class="stat-num"></span><span class="stat-label"></span></li>
       </ul>
+      <div class="cta-wrap">
+        <button class="cta" data-telegram="https://t.me/seregablatnou" aria-label="Перейти в Telegram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
     </div>
   </section>
 
   <section class="panel s4" id="s4" data-index="4">
     <div class="card">
-      <span class="eyebrow">03 — Ритуал</span>
-      <h2 class="display">Подавайте<br><em>при 4 °C</em></h2>
-      <p class="body">Охладите бутыль в ледяной крошке, наполните бокал по диагонали и дайте воде минуту подышать. Так раскрываются ноты кремня, мха и горного воздуха.</p>
+      <span class="eyebrow"></span>
+      <h2 class="display"></h2>
+      <p class="body"></p>
+      <div class="cta-wrap">
+        <button class="cta" data-telegram="https://t.me/seregablatnou" aria-label="Перейти в Telegram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
     </div>
   </section>
 
   <section class="panel s5" id="s5" data-index="5">
     <div class="card">
-      <span class="eyebrow">04 — Источник</span>
-      <h2 class="display">Место, где<br><em>молчит время</em></h2>
-      <p class="body">Национальный парк Ватнайёкюдль. Чёрный вулканический песок, туман и гул воды, падающей со ста метров. Здесь нет дорог — только направление.</p>
+      <span class="eyebrow"></span>
+      <h2 class="display"></h2>
+      <p class="body"></p>
+      <div class="cta-wrap">
+        <button class="cta" data-telegram="https://t.me/seregablatnou" aria-label="Перейти в Telegram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
     </div>
   </section>
 
   <section class="panel s6" id="s6" data-index="6">
     <div class="card">
-      <span class="eyebrow">05 — Прикосновение</span>
-      <h2 class="display">Ваша порция<br><em>глубины</em></h2>
-      <p class="body">Ограниченный выпуск: двенадцать бутылей в год с одного ледяного пласта. Каждая — с номером и датой розлива.</p>
+      <span class="eyebrow"></span>
+      <h2 class="display"></h2>
+      <p class="body"></p>
       <div class="cta-wrap">
-        <a class="cta" href="mailto:concierge@astor.water">
-          Запросить доступ
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <span class="cta-note">Доставка в 14 стран · 750 ml</span>
+        <button class="cta" data-telegram="https://t.me/seregablatnou" aria-label="Перейти в Telegram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
-      <p class="footline">© 2026 ÁSTOR · Reykjavík · Iceland</p>
+      <p class="footline"></p>
     </div>
   </section>
 
@@ -822,32 +874,150 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
   var ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
-  var video = document.getElementById('waterfall');
-  var videoMode = !!video;
+  var video1 = document.getElementById('waterfall1');
+  var video2 = document.getElementById('waterfall2');
+  var activeVideo = video1;
+  var nextVideo = video2;
+  var videoMode = !!video1;
 
-  if (video) {
-    video.muted = true;
-    video.defaultMuted = true;
-    video.setAttribute('muted', '');
+  var waterSound = document.getElementById('waterSound');
+  var birdsSound = document.getElementById('birdsSound');
 
-    var tryPlay = function () {
-      var kick = video.play();
-      if (kick && typeof kick.catch === 'function') kick.catch(function () {});
-    };
-    tryPlay();
+  var isVideoPlaying = false;
+  var crossfadeTimer = null;
 
-    /* Some browsers only start after the first frame is decoded. */
-    video.addEventListener('loadeddata', tryPlay);
-    video.addEventListener('canplay', tryPlay);
+  if (video1 && video2) {
+    [video1, video2].forEach(function(v) {
+      v.muted = true;
+      v.defaultMuted = true;
+      v.setAttribute('muted', '');
+      v.pause();
+    });
+
+    /* Paint the first frame so the paused scene is not black. */
+    video1.addEventListener('loadeddata', function () {
+      if (video1.paused) video1.pause();
+    });
+
+    function playAmbientSounds() {
+      if (waterSound) {
+        waterSound.volume = 0.4;
+        waterSound.play().catch(function() {});
+      }
+      if (birdsSound) {
+        birdsSound.volume = 0.25;
+        birdsSound.play().catch(function() {});
+      }
+    }
+
+    function pauseAmbientSounds() {
+      if (waterSound) waterSound.pause();
+      if (birdsSound) birdsSound.pause();
+    }
+
+    function startVideo(video) {
+      video.currentTime = 0;
+      var p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+      isVideoPlaying = true;
+      playAmbientSounds();
+    }
+
+    function stopVideo(video) {
+      video.pause();
+      isVideoPlaying = false;
+      pauseAmbientSounds();
+    }
+
+    /* Seamless crossfade loop: when active video nears end, start next video and crossfade */
+    function setupSeamlessLoop(video, other) {
+      video.addEventListener('timeupdate', function() {
+        var duration = video.duration;
+        var currentTime = video.currentTime;
+        /* Start crossfade 0.5s before end */
+        if (duration && currentTime > duration - 0.5 && !crossfadeTimer) {
+          crossfadeTimer = setTimeout(function() {
+            crossfadeTimer = null;
+            /* Prepare other video */
+            other.currentTime = 0;
+            other.style.opacity = '0';
+            other.style.pointerEvents = 'none';
+            other.style.display = 'block';
+            var p = other.play();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+            
+            /* Crossfade: fade out active, fade in other */
+            var fadeDuration = 500; /* ms */
+            var startTime = performance.now();
+            
+            function crossfadeFrame(now) {
+              var elapsed = now - startTime;
+              var progress = Math.min(elapsed / fadeDuration, 1);
+              var easeProgress = progress * (2 - progress); /* easeOutQuad */
+              
+              activeVideo.style.opacity = (1 - easeProgress).toFixed(3);
+              other.style.opacity = easeProgress.toFixed(3);
+              
+              if (progress < 1) {
+                requestAnimationFrame(crossfadeFrame);
+              } else {
+                /* Swap references */
+                activeVideo.style.opacity = '0';
+                activeVideo.style.pointerEvents = 'none';
+                activeVideo.pause();
+                activeVideo.currentTime = 0;
+                
+                other.style.opacity = '1';
+                other.style.pointerEvents = 'auto';
+                
+                var temp = activeVideo;
+                activeVideo = other;
+                other = temp;
+                nextVideo = other;
+              }
+            }
+            requestAnimationFrame(crossfadeFrame);
+          }, 0);
+        }
+      });
+    }
+
+    setupSeamlessLoop(video1, video2);
+    setupSeamlessLoop(video2, video1);
+
+    video1.addEventListener('play', function() {
+      isVideoPlaying = true;
+      playAmbientSounds();
+    });
+
+    video1.addEventListener('pause', function() {
+      if (activeVideo === video1) {
+        isVideoPlaying = false;
+        pauseAmbientSounds();
+      }
+    });
+
+    video2.addEventListener('play', function() {
+      isVideoPlaying = true;
+      playAmbientSounds();
+    });
+
+    video2.addEventListener('pause', function() {
+      if (activeVideo === video2) {
+        isVideoPlaying = false;
+        pauseAmbientSounds();
+      }
+    });
 
     /* If the file is missing or the codec is unsupported, fall back to the
        mist gradient instead of showing an empty dark screen. */
     var markVideoBroken = function () {
-      var scene = video.parentNode;
+      var scene = video1.parentNode;
       if (scene) scene.classList.add('no-video');
     };
-    video.addEventListener('error', markVideoBroken);
-    var lastSource = video.querySelector('source:last-of-type');
+    video1.addEventListener('error', markVideoBroken);
+    video2.addEventListener('error', markVideoBroken);
+    var lastSource = video1.querySelector('source:last-of-type');
     if (lastSource) lastSource.addEventListener('error', markVideoBroken);
   }
 
@@ -1337,40 +1507,49 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
   }
 
   /* ---------------- Scroll impulses ---------------- */
+  var lastScrollAt = performance.now();
+
+  /* Called on every scroll tick: wake the frozen waterfall up. */
+  function markScroll() {
+    lastScrollAt = performance.now();
+    if (activeVideo && activeVideo.paused) {
+      try { activeVideo.playbackRate = 0.55 + velSmooth * 2.2; } catch (err) {}
+      var p = activeVideo.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    }
+
+    /* Keep video playing continuously - don't pause on scroll end */
+  }
+
   function onScroll() {
     var y = window.scrollY || window.pageYOffset || 0;
     var d = Math.abs(y - lastY);
     lastY = y;
     vel = Math.min(1, vel + d * 0.004);
+    markScroll();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('wheel', function (e) {
     vel = Math.min(1, vel + Math.min(Math.abs(e.deltaY), 140) * 0.0035);
+    markScroll();
   }, { passive: true });
   window.addEventListener('touchmove', function () {
     vel = Math.min(1, vel + 0.1);
+    markScroll();
+  }, { passive: true });
+  window.addEventListener('keydown', function (e) {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].indexOf(e.key) !== -1) {
+      markScroll();
+    }
   }, { passive: true });
 
-  /* resume autoplay after the first interaction, if the browser blocked it */
-  if (video && !reduceMotion) {
-    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (name) {
-      window.addEventListener(name, function () {
-        if (video.paused) {
-          var p = video.play();
-          if (p && typeof p.catch === 'function') p.catch(function () {});
-        }
-      }, { once: true, passive: true });
-    });
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        video.pause();
-      } else {
-        var p = video.play();
-        if (p && typeof p.catch === 'function') p.catch(function () {});
-      }
-    });
-  }
+  /* Stop the stream while the tab is in the background. */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && activeVideo) {
+      activeVideo.pause();
+      if (nextVideo) nextVideo.pause();
+    }
+  });
 
   /* ---------------- UI ---------------- */
   function cacheUI() {
@@ -1404,11 +1583,11 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
     vel += (0 - vel) * (1 - Math.exp(-dt * 2.2));
     velSmooth += (vel - velSmooth) * (1 - Math.exp(-dt * 7));
 
-    if (video && !video.paused) {
+    if (activeVideo && !activeVideo.paused) {
       var targetRate = 0.55 + velSmooth * 2.2;
-      var curRate = video.playbackRate || 1;
+      var curRate = activeVideo.playbackRate || 1;
       var newRate = curRate + (targetRate - curRate) * (1 - Math.exp(-dt * 3));
-      try { video.playbackRate = newRate; } catch (err) {}
+      try { activeVideo.playbackRate = newRate; } catch (err) {}
     }
 
     var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -1521,8 +1700,15 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
       heroWords = heroWords.concat(splitWords(heroTargets[i]));
     }
 
-    gsap.set(heroWords, { opacity: 0, yPercent: softMotion ? 55 : 120, filter: softMotion ? 'blur(2px)' : 'blur(10px)' });
-    gsap.set(hero.querySelector('.eyebrow'), { opacity: 0, y: 14 });
+    gsap.set(heroWords, { 
+      opacity: 0, 
+      yPercent: softMotion ? 55 : 120, 
+      rotation: function() { return gsap.utils.random(-6, 6); },
+      scale: function() { return gsap.utils.random(0.9, 1.05); },
+      filter: softMotion ? 'blur(2px)' : 'blur(10px)',
+      transformOrigin: 'center center'
+    });
+    gsap.set(hero.querySelector('.eyebrow'), { opacity: 0, y: 14, rotation: -2 });
     gsap.from('.topbar, .side-label, .rail', {
       opacity: 0,
       duration: 1.2,
@@ -1531,15 +1717,21 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
       ease: 'power2.out'
     });
 
-    gsap.timeline({ delay: 0.4, defaults: { ease: 'power3.out' } })
-      .to(hero.querySelector('.eyebrow'), { opacity: 1, y: 0, duration: 0.9 }, 0)
+    gsap.timeline({ delay: 0.4, defaults: { ease: 'elastic.out(1, 0.5)' } })
+      .to(hero.querySelector('.eyebrow'), { opacity: 1, y: 0, rotation: 0, duration: 1 }, 0)
       .to(heroWords, {
         opacity: 1,
         yPercent: 0,
+        rotation: 0,
+        scale: 1,
         filter: 'blur(0px)',
-        duration: 1.15,
-        stagger: 0.035
-      }, 0.12);
+        duration: 1.3,
+        stagger: {
+          each: 0.04,
+          from: 'center',
+          ease: 'power2.out'
+        }
+      }, 0.15);
 
     gsap.to(heroCard, {
       opacity: 0,
@@ -1570,29 +1762,62 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
       words = words.concat(splitWords(targets[i]));
     }
 
-    gsap.set(words, { opacity: 0, yPercent: softMotion ? 45 : 110, filter: softMotion ? 'blur(2px)' : 'blur(9px)' });
-    if (eyebrow) gsap.set(eyebrow, { opacity: 0, y: 18 });
-    if (cta) gsap.set(cta, { opacity: 0, y: 22 });
+    /* Initial state: each word gets random rotation/scale for organic feel */
+    gsap.set(words, { 
+      opacity: 0, 
+      yPercent: softMotion ? 45 : 110, 
+      rotation: function() { return gsap.utils.random(-8, 8); },
+      scale: function() { return gsap.utils.random(0.85, 1.05); },
+      filter: softMotion ? 'blur(2px)' : 'blur(12px)',
+      transformOrigin: 'center center'
+    });
+    if (eyebrow) gsap.set(eyebrow, { opacity: 0, y: 18, rotation: -3 });
+    if (cta) gsap.set(cta, { opacity: 0, y: 22, scale: 0.9 });
 
     var shown = false;
 
     function show() {
       if (shown) return;
       shown = true;
+
+      /* Staggered reveal with organic, springy feel */
       gsap.to(words, {
         opacity: 1,
         yPercent: 0,
+        rotation: 0,
+        scale: 1,
         filter: 'blur(0px)',
-        duration: 1,
-        ease: 'power3.out',
-        stagger: 0.03,
+        duration: 1.2,
+        ease: 'elastic.out(1, 0.5)',
+        stagger: {
+          each: 0.04,
+          from: 'center',
+          ease: 'power2.out'
+        },
         overwrite: 'auto'
       });
+
       if (eyebrow) {
-        gsap.to(eyebrow, { opacity: 1, y: 0, duration: 0.8, delay: 0.06, ease: 'power2.out', overwrite: 'auto' });
+        gsap.to(eyebrow, { 
+          opacity: 1, 
+          y: 0, 
+          rotation: 0,
+          duration: 1, 
+          delay: 0.1, 
+          ease: 'elastic.out(1, 0.6)', 
+          overwrite: 'auto' 
+        });
       }
       if (cta) {
-        gsap.to(cta, { opacity: 1, y: 0, duration: 0.9, delay: 0.55, ease: 'power2.out', overwrite: 'auto' });
+        gsap.to(cta, { 
+          opacity: 1, 
+          y: 0, 
+          scale: 1,
+          duration: 1.1, 
+          delay: 0.4, 
+          ease: 'elastic.out(1, 0.5)', 
+          overwrite: 'auto' 
+        });
       }
     }
 
@@ -1601,26 +1826,77 @@ var k="1.1.14";function w(r,t,e){return Math.max(r,Math.min(t,e))}function _(r,t
       shown = false;
       gsap.to(words, {
         opacity: 0,
-        yPercent: -28,
-        filter: 'blur(10px)',
-        duration: 0.45,
+        yPercent: -30,
+        rotation: function() { return gsap.utils.random(-6, 6); },
+        scale: 0.9,
+        filter: 'blur(8px)',
+        duration: 0.5,
         ease: 'power2.in',
-        stagger: 0.012,
+        stagger: {
+          each: 0.015,
+          from: 'edges',
+          ease: 'power1.in'
+        },
         overwrite: 'auto'
       });
-      if (eyebrow) gsap.to(eyebrow, { opacity: 0, y: -10, duration: 0.35, ease: 'power2.in', overwrite: 'auto' });
-      if (cta) gsap.to(cta, { opacity: 0, y: -12, duration: 0.35, ease: 'power2.in', overwrite: 'auto' });
+      if (eyebrow) gsap.to(eyebrow, { opacity: 0, y: -10, rotation: 4, duration: 0.35, ease: 'power2.in', overwrite: 'auto' });
+      if (cta) gsap.to(cta, { opacity: 0, y: -12, scale: 0.85, duration: 0.35, ease: 'power2.in', overwrite: 'auto' });
     }
 
     ScrollTrigger.create({
       trigger: sec,
-      start: 'top 65%',
-      end: 'bottom 65%',
+      start: 'top 50%',
+      end: 'bottom 50%',
       onEnter: show,
       onEnterBack: show,
       onLeave: hide,
       onLeaveBack: hide
     });
+
+    /* CTA arrow button click handler */
+    var ctaBtn = sec.querySelector('.cta');
+    if (ctaBtn) {
+      ctaBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        var telegramUrl = ctaBtn.getAttribute('data-telegram') || 'https://t.me/seregablatnou';
+        
+        /* Cool click animation */
+        gsap.timeline()
+          .to(ctaBtn, {
+            scale: 0.8,
+            rotation: 180,
+            duration: 0.15,
+            ease: 'power2.in'
+          })
+          .to(ctaBtn, {
+            scale: 1.3,
+            rotation: 360,
+            borderColor: 'rgba(143,227,245,1)',
+            background: 'rgba(143,227,245,0.25)',
+            boxShadow: '0 0 60px 20px rgba(143,227,245,0.4)',
+            duration: 0.3,
+            ease: 'elastic.out(1, 0.5)'
+          })
+          .to(ctaBtn.querySelector('svg'), {
+            rotation: 720,
+            scale: 1.5,
+            stroke: '#fff',
+            duration: 0.4,
+            ease: 'elastic.out(1, 0.4)'
+          }, '-=0.2')
+          .to(ctaBtn, {
+            opacity: 0,
+            scale: 0,
+            rotation: 540,
+            filter: 'blur(10px)',
+            duration: 0.4,
+            ease: 'power2.in'
+          }, '+=0.1')
+          .call(function() {
+            window.open(telegramUrl, '_blank');
+          });
+      });
+    }
   });
 
   /* refresh triggers once webfonts have settled */
