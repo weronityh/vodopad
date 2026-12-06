@@ -51,7 +51,9 @@
   </header>
 
   <!-- Список машин -->
-  <main id="cars-container" class="p-4 grid grid-cols-1 gap-4"></main>
+  <main id="cars-container" class="p-4 grid grid-cols-1 gap-4">
+    <p class="text-center text-gray-400 py-10">Загрузка автомобилей...</p>
+  </main>
 
   <!-- Модальное окно (Карточка авто) -->
   <div id="car-modal" class="fixed inset-0 z-30 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
@@ -94,11 +96,11 @@
   </div>
 
   <script>
+    const API_URL = "https://vodopad-api.reghot21.workers.dev";
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
 
-    // Проверка админа по username
     const currentUsername = tg.initDataUnsafe?.user?.username || "";
     const isAdmin = currentUsername.toLowerCase() === "seregablatnou";
 
@@ -106,23 +108,19 @@
       document.getElementById("admin-badge").classList.remove("hidden");
     }
 
-    // Демо-данные (потом они будут загружаться с нашего сервера/бота)
-    let cars = [
-      {
-        id: 1,
-        title: "BMW 7 серия",
-        year: 2009,
-        engine: "3.0 дизель",
-        mileage: "380 тыс.км.",
-        gearbox: "автомат",
-        priceByn: "60 267 BYN",
-        priceUsd: "~19 500$",
-        monthly: "От 774 BYN/мес",
-        photo: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80"
-      }
-    ];
-
+    let cars = [];
     let selectedCarId = null;
+
+    async function loadCars() {
+      try {
+        const res = await fetch(`${API_URL}/api/cars`);
+        cars = await res.json();
+        renderCars();
+      } catch (e) {
+        document.getElementById("cars-container").innerHTML =
+          `<p class="text-center text-red-400 py-10">Ошибка загрузки данных</p>`;
+      }
+    }
 
     function renderCars() {
       const container = document.getElementById("cars-container");
@@ -130,27 +128,27 @@
       const gearbox = document.getElementById("gearbox-filter").value;
 
       const filtered = cars.filter(car => {
-        const matchesQuery = car.title.toLowerCase().includes(query) || String(car.year).includes(query);
-        const matchesGearbox = gearbox === "all" || car.gearbox.toLowerCase().includes(gearbox);
+        const matchesQuery = (car.title || "").toLowerCase().includes(query) || String(car.year || "").includes(query);
+        const matchesGearbox = gearbox === "all" || (car.gearbox || "").toLowerCase().includes(gearbox);
         return matchesQuery && matchesGearbox;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-center text-gray-400 py-10">Автомобили не найдены</p>`;
+        container.innerHTML = `<p class="text-center text-gray-400 py-10">Пока нет доступных автомобилей</p>`;
         return;
       }
 
       container.innerHTML = filtered.map(car => `
         <div onclick="openModal(${car.id})" class="card-bg rounded-2xl overflow-hidden border border-gray-700/50 shadow-lg active:scale-[0.99] transition">
           <div class="relative">
-            <img src="${car.photo}" alt="${car.title}" class="w-full h-48 object-cover" />
+            <img src="${API_URL}/api/photo/${car.file_id}" alt="${car.title}" class="w-full h-48 object-cover bg-gray-800" />
             <span class="absolute top-3 left-3 bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow">
               ${car.monthly}
             </span>
           </div>
           <div class="p-3.5">
             <div class="flex justify-between items-start">
-              <h3 class="font-bold text-base">${car.title}, ${car.year}</h3>
+              <h3 class="font-bold text-base">${car.title}${car.year ? `, ${car.year}` : ""}</h3>
               <span class="font-extrabold text-green-400 text-sm">${car.priceByn}</span>
             </div>
             <p class="text-xs text-gray-400 mt-1">${car.engine} • ${car.gearbox} • ${car.mileage}</p>
@@ -165,10 +163,10 @@
       if (!car) return;
       selectedCarId = id;
 
-      document.getElementById("modal-img").src = car.photo;
+      document.getElementById("modal-img").src = `${API_URL}/api/photo/${car.file_id}`;
       document.getElementById("modal-monthly").innerText = car.monthly;
-      document.getElementById("modal-price").innerText = `${car.priceByn} (${car.priceUsd})`;
-      document.getElementById("modal-title").innerText = `${car.title} (${car.year} г.в.)`;
+      document.getElementById("modal-price").innerText = `${car.priceByn} ${car.priceUsd ? `(${car.priceUsd})` : ""}`;
+      document.getElementById("modal-title").innerText = `${car.title} ${car.year ? `(${car.year} г.в.)` : ""}`;
       document.getElementById("modal-specs").innerHTML = `
         <div>▫️ <b>Год выпуска:</b> ${car.year} г.в.</div>
         <div>▫️ <b>Двигатель:</b> ${car.engine}</div>
@@ -190,19 +188,30 @@
       document.getElementById("car-modal").classList.add("hidden");
     }
 
-    function deleteCurrentCar() {
+    async function deleteCurrentCar() {
       if (!isAdmin || !selectedCarId) return;
-      // Здесь будет запрос к серверу на удаление из базы
-      cars = cars.filter(c => c.id !== selectedCarId);
-      closeModal();
-      renderCars();
-      tg.showAlert("Автомобиль удалён с витрины!");
+      try {
+        const res = await fetch(`${API_URL}/api/cars/${selectedCarId}`, {
+          method: "DELETE",
+          headers: { "X-Admin-User": currentUsername }
+        });
+        if (res.ok) {
+          cars = cars.filter(c => c.id !== selectedCarId);
+          closeModal();
+          renderCars();
+          tg.showAlert("Автомобиль удалён с витрины!");
+        } else {
+          tg.showAlert("Ошибка при удалении");
+        }
+      } catch (e) {
+        tg.showAlert("Ошибка соединения с сервером");
+      }
     }
 
     document.getElementById("search-input").addEventListener("input", renderCars);
     document.getElementById("gearbox-filter").addEventListener("change", renderCars);
 
-    renderCars();
+    loadCars();
   </script>
 </body>
 </html>
