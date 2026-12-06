@@ -36,9 +36,6 @@
           <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
           <span id="fav-count">0</span>
         </button>
-        <span id="admin-badge" class="hidden text-[11px] bg-rose-600/20 border border-rose-500/40 text-rose-400 px-2.5 py-1 rounded-xl font-semibold">
-          Админ
-        </span>
       </div>
     </div>
 
@@ -165,7 +162,6 @@
 
     const currentUsername = tg.initDataUnsafe?.user?.username || "";
     const isAdmin = currentUsername.toLowerCase() === "seregablatnou";
-    if (isAdmin) document.getElementById("admin-badge").classList.remove("hidden");
 
     let cars = [];
     let selectedCarId = null;
@@ -244,27 +240,25 @@
 
       container.innerHTML = filtered.map(car => {
         const titleClean = (car.title || "").replace(/\uFFFD/g, "").trim();
+        const monthlyClean = (car.monthly || "").replace(/руб\/мес/gi, "BYN/мес");
         const isFav = favorites.includes(car.id);
         return `
-        <div onclick="openModal(${car.id})" class="card-surface rounded-2xl overflow-hidden shadow-xl active:scale-[0.99] transition">
+        <div onclick="openModal(${car.id})" class="card-surface rounded-2xl overflow-hidden shadow-lg active:scale-[0.99] transition">
           <div class="relative">
-            <img src="${API_URL}/api/photo/${car.file_id}" alt="${titleClean}" class="w-full h-auto object-contain bg-black/40" />
-            <span class="absolute top-3 left-3 bg-rose-600/95 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow">
-              ${car.monthly}
-            </span>
-            <button onclick="toggleFavorite(event, ${car.id})" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center border border-white/10">
+            <img src="${API_URL}/api/photo/${car.file_id}" alt="${titleClean}" class="w-full h-44 object-cover bg-black/40" />
+            <button onclick="toggleFavorite(event, ${car.id})" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center border border-white/10">
               <svg class="w-4 h-4 ${isFav ? "text-rose-500 fill-rose-500" : "text-white"}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
             </button>
-            ${car.city ? `<span class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md text-gray-200 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-white/10">${car.city}</span>` : ""}
           </div>
-          <div class="p-4">
+          <div class="p-3.5">
             <div class="flex justify-between items-start gap-2">
-              <h3 class="font-bold text-base text-white">${titleClean}${car.year ? `, ${car.year}` : ""}</h3>
-              <span class="font-extrabold text-emerald-400 text-sm whitespace-nowrap">${car.priceByn}</span>
+              <h3 class="font-bold text-base text-white leading-tight">${titleClean}${car.year ? `, ${car.year}` : ""}</h3>
+              <span class="font-extrabold text-white text-sm whitespace-nowrap">${car.priceByn}</span>
             </div>
-            <div class="flex items-center justify-between mt-1.5">
-              <p class="text-xs text-gray-400">${car.engine} • ${car.gearbox} • ${car.mileage}</p>
-              <p class="text-xs text-gray-500">${car.priceUsd}</p>
+            <p class="text-xs text-gray-400 mt-1">${car.engine} • ${car.gearbox} • ${car.mileage}</p>
+            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-white/5">
+              <span class="text-xs font-semibold text-rose-400">${monthlyClean}</span>
+              <span class="text-xs text-gray-400">${car.city || ""} ${car.priceUsd ? `• ${car.priceUsd}` : ""}</span>
             </div>
           </div>
         </div>
@@ -278,7 +272,7 @@
       const titleClean = (car.title || "").replace(/\uFFFD/g, "").trim();
 
       document.getElementById("modal-img").src = `${API_URL}/api/photo/${car.file_id}`;
-      document.getElementById("modal-monthly").innerText = car.monthly;
+      document.getElementById("modal-monthly").innerText = (car.monthly || "").replace(/руб\/мес/gi, "BYN/мес");
       document.getElementById("modal-price").innerText = `${car.priceByn} ${car.priceUsd ? `(${car.priceUsd})` : ""}`;
       document.getElementById("modal-title").innerText = `${titleClean} ${car.year ? `(${car.year})` : ""}`;
       document.getElementById("modal-city").innerHTML = car.city
