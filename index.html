@@ -23,11 +23,11 @@
   <header class="sticky top-0 z-20 card-bg border-b border-gray-700/50 px-4 py-3 shadow-md">
     <div class="flex justify-between items-center">
       <div>
-        <h1 class="text-lg font-bold tracking-tight">🚗 Авто в наличии</h1>
+        <h1 class="text-lg font-bold tracking-tight">Авто в наличии</h1>
         <p class="text-xs text-gray-400">6 филиалов по Беларуси • 9:00–19:00</p>
       </div>
-      <span id="admin-badge" class="hidden text-xs bg-red-600 text-white px-2 py-1 rounded-full font-semibold">
-        Админ
+      <span id="admin-badge" class="hidden text-xs bg-red-600 text-white px-2.5 py-1 rounded-md font-semibold">
+        Администратор
       </span>
     </div>
 
@@ -36,7 +36,7 @@
       <input
         id="search-input"
         type="text"
-        placeholder="Поиск (например, BMW или GMC)..."
+        placeholder="Поиск по марке или году..."
         class="w-full px-3 py-2 rounded-xl bg-gray-800/80 border border-gray-700 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
       />
       <div class="grid grid-cols-2 gap-2">
@@ -44,7 +44,7 @@
           id="city-filter"
           class="px-3 py-2 rounded-xl bg-gray-800/80 border border-gray-700 text-sm text-white focus:outline-none"
         >
-          <option value="all">📍 Город: Все</option>
+          <option value="all">Город: Все</option>
           <option value="Гомель">Гомель</option>
           <option value="Мозырь">Мозырь</option>
           <option value="Бобруйск">Бобруйск</option>
@@ -56,7 +56,7 @@
           id="gearbox-filter"
           class="px-3 py-2 rounded-xl bg-gray-800/80 border border-gray-700 text-sm text-white focus:outline-none"
         >
-          <option value="all">⚙️ КПП: Все</option>
+          <option value="all">КПП: Все</option>
           <option value="автомат">Автомат</option>
           <option value="механика">Механика</option>
         </select>
@@ -66,7 +66,7 @@
 
   <!-- Список машин -->
   <main id="cars-container" class="p-4 grid grid-cols-1 gap-4">
-    <p class="text-center text-gray-400 py-10">Загрузка автомобилей...</p>
+    <p class="text-center text-gray-400 py-10 text-sm">Загрузка автомобилей...</p>
   </main>
 
   <!-- Модальное окно (Карточка авто) -->
@@ -85,17 +85,17 @@
       
       <div id="modal-specs" class="space-y-1.5 text-sm text-gray-300 bg-gray-800/50 p-3 rounded-xl mb-4"></div>
 
-      <p class="text-xs text-center text-rose-400 font-semibold mb-4">
-        🆘 ОСМОТР ДАННОГО АВТО ПО ПРЕДВАРИТЕЛЬНОЙ ЗАПИСИ
+      <p class="text-xs text-center text-gray-400 uppercase tracking-wide font-semibold mb-4">
+        Осмотр данного авто по предварительной записи
       </p>
 
       <!-- Кнопки связи -->
       <div class="grid grid-cols-2 gap-2 mb-2">
         <a href="tel:+375297230011" class="bg-green-600 hover:bg-green-700 text-white text-center py-3 rounded-xl font-semibold text-sm">
-          📞 Позвонить
+          Позвонить
         </a>
         <a id="modal-tg-link" href="#" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-center py-3 rounded-xl font-semibold text-sm">
-          💬 Написать в ТГ
+          Написать в Telegram
         </a>
       </div>
 
@@ -103,9 +103,9 @@
       <button
         id="modal-delete-btn"
         onclick="deleteCurrentCar()"
-        class="hidden w-full mt-2 bg-red-600/20 border border-red-600 text-red-400 py-2.5 rounded-xl font-semibold text-sm"
+        class="hidden w-full mt-2 bg-red-600/15 border border-red-600/60 text-red-400 py-2.5 rounded-xl font-semibold text-sm"
       >
-        🗑 Удалить авто (Продано)
+        Удалить авто (Продано)
       </button>
     </div>
   </div>
@@ -133,7 +133,7 @@
         renderCars();
       } catch (e) {
         document.getElementById("cars-container").innerHTML =
-          `<p class="text-center text-red-400 py-10">Ошибка загрузки данных</p>`;
+          `<p class="text-center text-red-400 py-10 text-sm">Ошибка загрузки данных</p>`;
       }
     }
 
@@ -144,36 +144,39 @@
       const gearbox = document.getElementById("gearbox-filter").value;
 
       const filtered = cars.filter(car => {
-        const matchesQuery = (car.title || "").toLowerCase().includes(query) || String(car.year || "").includes(query);
+        const titleClean = (car.title || "").replace(/\uFFFD/g, "").trim();
+        const matchesQuery = titleClean.toLowerCase().includes(query) || String(car.year || "").includes(query);
         const matchesCity = city === "all" || (car.city || "") === city;
         const matchesGearbox = gearbox === "all" || (car.gearbox || "").toLowerCase().includes(gearbox);
         return matchesQuery && matchesCity && matchesGearbox;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-center text-gray-400 py-10">По вашему запросу авто не найдены</p>`;
+        container.innerHTML = `<p class="text-center text-gray-400 py-10 text-sm">По вашему запросу авто не найдены</p>`;
         return;
       }
 
-      container.innerHTML = filtered.map(car => `
+      container.innerHTML = filtered.map(car => {
+        const titleClean = (car.title || "").replace(/\uFFFD/g, "").trim();
+        return `
         <div onclick="openModal(${car.id})" class="card-bg rounded-2xl overflow-hidden border border-gray-700/50 shadow-lg active:scale-[0.99] transition">
           <div class="relative">
-            <img src="${API_URL}/api/photo/${car.file_id}" alt="${car.title}" class="w-full h-48 object-cover bg-gray-800" />
+            <img src="${API_URL}/api/photo/${car.file_id}" alt="${titleClean}" class="w-full h-48 object-cover bg-gray-800" />
             <span class="absolute top-3 left-3 bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow">
               ${car.monthly}
             </span>
-            ${car.city ? `<span class="absolute top-3 right-3 bg-black/70 backdrop-blur-sm text-white text-xs font-semibold px-2.5 py-1 rounded-lg">📍 ${car.city}</span>` : ""}
+            ${car.city ? `<span class="absolute top-3 right-3 bg-black/75 backdrop-blur-sm text-white text-xs font-medium px-2.5 py-1 rounded-lg">${car.city}</span>` : ""}
           </div>
           <div class="p-3.5">
             <div class="flex justify-between items-start">
-              <h3 class="font-bold text-base">${car.title}${car.year ? `, ${car.year}` : ""}</h3>
+              <h3 class="font-bold text-base">${titleClean}${car.year ? `, ${car.year}` : ""}</h3>
               <span class="font-extrabold text-green-400 text-sm">${car.priceByn}</span>
             </div>
             <p class="text-xs text-gray-400 mt-1">${car.engine} • ${car.gearbox} • ${car.mileage}</p>
             <p class="text-xs text-gray-500 mt-0.5">${car.priceUsd}</p>
           </div>
         </div>
-      `).join("");
+      `}).join("");
     }
 
     function openModal(id) {
@@ -181,19 +184,21 @@
       if (!car) return;
       selectedCarId = id;
 
+      const titleClean = (car.title || "").replace(/\uFFFD/g, "").trim();
+
       document.getElementById("modal-img").src = `${API_URL}/api/photo/${car.file_id}`;
       document.getElementById("modal-monthly").innerText = car.monthly;
       document.getElementById("modal-price").innerText = `${car.priceByn} ${car.priceUsd ? `(${car.priceUsd})` : ""}`;
-      document.getElementById("modal-title").innerText = `${car.title} ${car.year ? `(${car.year} г.в.)` : ""}`;
-      document.getElementById("modal-city").innerText = car.city ? `📍 Филиал: ${car.city}` : "";
+      document.getElementById("modal-title").innerText = `${titleClean} ${car.year ? `(${car.year})` : ""}`;
+      document.getElementById("modal-city").innerText = car.city ? `Филиал: ${car.city}` : "";
       document.getElementById("modal-specs").innerHTML = `
-        <div>▫️ <b>Год выпуска:</b> ${car.year} г.в.</div>
-        <div>▫️ <b>Двигатель:</b> ${car.engine}</div>
-        <div>▫️ <b>Пробег:</b> ${car.mileage}</div>
-        <div>▫️ <b>Коробка:</b> ${car.gearbox}</div>
+        <div class="flex justify-between"><span class="text-gray-400">Год выпуска</span><span class="font-medium text-white">${car.year}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Двигатель</span><span class="font-medium text-white">${car.engine}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Пробег</span><span class="font-medium text-white">${car.mileage}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Коробка</span><span class="font-medium text-white">${car.gearbox}</span></div>
       `;
 
-      const msg = encodeURIComponent(`Здравствуйте! Интересует ${car.title} ${car.year} г.в. (${car.city || "Белавтомаркет"}) за ${car.priceByn}`);
+      const msg = encodeURIComponent(`Здравствуйте! Интересует ${titleClean} ${car.year} (${car.city || "Белавтомаркет"}) за ${car.priceByn}`);
       document.getElementById("modal-tg-link").href = `https://t.me/seregablatnou?text=${msg}`;
 
       if (isAdmin) {
@@ -218,7 +223,7 @@
           cars = cars.filter(c => c.id !== selectedCarId);
           closeModal();
           renderCars();
-          tg.showAlert("Автомобиль удалён с витрины!");
+          tg.showAlert("Автомобиль удалён с витрины");
         } else {
           tg.showAlert("Ошибка при удалении");
         }
