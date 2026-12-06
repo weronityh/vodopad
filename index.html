@@ -82,10 +82,13 @@
     <p class="text-center text-gray-500 py-10 text-sm">Загрузка каталога...</p>
   </main>
 
-  <!-- Нижняя панель: Продать / Обменять авто -->
-  <div class="fixed bottom-0 left-0 right-0 z-20 glass border-t border-white/10 px-4 py-3">
-    <button onclick="openLeadModal('Выкуп / Обмен авто', '')" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-lg shadow-emerald-900/30 active:scale-[0.99] transition">
-      Продать или обменять своё авто
+ <!-- Нижняя панель: Выкуп и Обмен -->
+  <div class="fixed bottom-0 left-0 right-0 z-20 glass border-t border-white/10 px-4 py-3 grid grid-cols-2 gap-2">
+    <button onclick="openLeadModal('Выкуп авто', '')" class="py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm active:scale-[0.99] transition">
+      Выкуп авто
+    </button>
+    <button onclick="openLeadModal('Обмен авто', '')" class="py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm active:scale-[0.99] transition">
+      Обмен авто
     </button>
   </div>
 
@@ -158,6 +161,7 @@
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 
     const currentUsername = tg.initDataUnsafe?.user?.username || "";
     const isAdmin = currentUsername.toLowerCase() === "seregablatnou";
